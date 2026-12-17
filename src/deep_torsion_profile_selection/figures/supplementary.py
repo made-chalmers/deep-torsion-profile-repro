@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -25,18 +26,20 @@ from deep_torsion_profile_selection.figures.style import (
     METHOD_LABELS,
     METHOD_MARKERS,
     MID,
+    NEUTRAL as METHOD_NEUTRAL,
     SI_WIDTH,
     apply_style,
     label_panels,
 )
 
-TABLES = Path("results/tables")
+# The corrected (E024, spin multiplicity 1) tables are selected with TORSION_TABLES.
+TABLES = Path(os.environ.get("TORSION_TABLES", "results/tables"))
 FIGURES = Path("results/figures")
 PAPER_TABLES = Path("paper/tables")
 
 METHODS = ["learned_active", "zero_shot_active", "learned_equal"]
 COMPARATORS = ["zero_shot_active", "learned_equal"]
-NEUTRAL = "#9AA3AD"
+NEUTRAL = "#9AA3AD" if os.environ.get("FIGURE_PALETTE", "coldblooded").lower() == "classic" else METHOD_NEUTRAL
 ROW_END = r"\\"
 
 
@@ -136,7 +139,7 @@ def _effect_panel(axis: plt.Axes, effects: pd.DataFrame, metric: str) -> None:
     axis.set_xticks(x, ["Q1\nnearest", "Q2", "Q3", "Q4\nfarthest"])
     axis.set_xlim(-0.5, 3.5)
     axis.tick_params(axis="x", length=0)
-    axis.set_xlabel("Target-blind torsion-distance quartile")
+    axis.set_xlabel("Torsion-distance quartile")
     axis.set_ylabel("Relative error reduction (%)")
     axis.grid(axis="y")
 
@@ -328,8 +331,9 @@ def selective_robustness() -> None:
         axis.axhline(0, color=INK, linewidth=0.6)
         axis.axvline(73.5, color=INK, linewidth=0.8, linestyle=":")
         axis.annotate(
-            "frozen cutoff\n(73.5%)",
-            (73.5, 0.09),
+            "fixed cutoff\n(73.5%)",
+            # In b, the zero line lies low in the panel; place the label between the curves.
+            (73.5, 0.09 if metric == "profile_mae" else 0.55),
             xycoords=("data", "axes fraction"),
             xytext=(-3, 0),
             textcoords="offset points",
@@ -337,6 +341,7 @@ def selective_robustness() -> None:
             va="bottom",
             fontsize=6.3,
             color=MID,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.8},
         )
         axis.set_title(title)
         axis.set_xlabel("Profiles retained, nearest first (%)")
@@ -382,7 +387,7 @@ def selective_robustness() -> None:
     subgroup_axis.set_ylim(-0.6, len(group_order) - 0.4)
     subgroup_axis.tick_params(axis="y", length=0)
     subgroup_axis.set_xlabel("Relative error reduction vs zero-shot active (%)")
-    subgroup_axis.set_title("Accepted-regime subgroups")
+    subgroup_axis.set_title("Subgroups of accepted profiles")
     subgroup_axis.grid(axis="x")
     subgroup_axis.legend(loc="lower left", fontsize=6.5)
 
@@ -466,7 +471,7 @@ def _coverage_table() -> str:
     lines = [
         r"\begin{table}[H]",
         r"\centering",
-        r"\caption{Chemical coverage of the development ($n=1{,}000$) and confirmation ($n=1{,}000$) populations. Continuous entries are median [first quartile, third quartile]; categorical entries are counts (fractions). This is descriptive; no inferential tests or $p$ values are reported. The source-consistent central-bond labels come from the frozen torsion descriptor, not inferred atom-map positions.}",
+        r"\caption{Chemical coverage of the development ($n=1{,}000$) and confirmation ($n=1{,}000$) populations. Continuous entries are median [first quartile, third quartile]; categorical entries are counts (fractions). This is descriptive; no inferential tests or $p$ values are reported. Central-bond labels come from the fixed torsion descriptor rather than from atom-map positions.}",
         r"\label{tab:si_coverage}",
         r"\begin{tabular}{lrr}",
         r"\toprule",
@@ -541,7 +546,7 @@ def _applicability_table() -> str:
     lines = [
         r"\begin{table}[H]",
         r"\centering",
-        r"\caption{Post-confirmatory applicability effects across target-blind torsion-chemistry distance quartiles ($n=250$ profiles per quartile). Values are paired relative error reductions in percent with 95\% profile-bootstrap intervals (5,000 resamples). Positive values favour learned active acquisition. Quartiles were fixed from the confirmation coverage variable before stratified effects were computed. These are descriptive, unadjusted estimates; no null-hypothesis tests or $p$ values are reported.}",
+        r"\caption{Applicability effects, analysed after the confirmation, across quartiles of the torsion-chemistry distance ($n=250$ profiles per quartile). Values are paired relative error reductions in percent with 95\% profile-bootstrap intervals (5,000 resamples). Positive values favour learned active acquisition. Quartiles were fixed from the confirmation coverage variable before stratified effects were computed. These are descriptive, unadjusted estimates; no null-hypothesis tests or $p$ values are reported.}",
         r"\label{tab:si_applicability}",
         r"\footnotesize",
         r"\begin{tabular}{clrrrr}",
@@ -595,7 +600,7 @@ def _subgroup_table() -> str:
     lines = [
         r"\begin{table}[H]",
         r"\centering",
-        r"\caption{Post-confirmatory chemical-subgroup effects versus zero-shot active acquisition. The $n$ column gives profile counts; entries are paired relative error reductions in percent with 95\% descriptive profile-bootstrap intervals (5,000 resamples). Small charged and C--O/other strata have correspondingly wide intervals. No multiplicity-adjusted or null-hypothesis tests were used; no $p$ values are reported.}",
+        r"\caption{Chemical-subgroup effects versus zero-shot active acquisition, analysed after the confirmation. The $n$ column gives profile counts; entries are paired relative error reductions in percent with 95\% descriptive profile-bootstrap intervals (5,000 resamples). Small charged and C--O/other strata have correspondingly wide intervals. No multiplicity-adjusted or null-hypothesis tests were used; no $p$ values are reported.}",
         r"\label{tab:si_subgroups}",
         r"\begin{tabular}{lr@{\hspace{1.25em}}rr}",
         r"\toprule",
@@ -628,7 +633,7 @@ def _failure_table() -> str:
     lines = [
         r"\begin{table}[H]",
         r"\centering",
-        r"\caption{Profile-level wins, ties and losses for learned active acquisition at six labels ($n=1{,}000$ confirmation profiles). Counts are descriptive; a win means smaller error for learned active acquisition, ties use the frozen numerical tolerance, and a joint regression means both primary endpoints were worse for the proposed policy. No inferential tests or $p$ values are reported.}",
+        r"\caption{Profile-level wins, ties and losses for learned active acquisition at six labels ($n=1{,}000$ confirmation profiles). Counts are descriptive; a win means smaller error for learned active acquisition, ties use a fixed numerical tolerance, and a joint regression means both primary endpoints were worse for the proposed method. No inferential tests or $p$ values are reported.}",
         r"\label{tab:si_failures}",
         r"\begin{tabular}{llrrrr}",
         r"\toprule",
@@ -667,7 +672,7 @@ def _representatives_table() -> str:
     lines = [
         r"\begin{table}[H]",
         r"\centering",
-        r"\caption{Four profiles deterministically selected from the $n=1{,}000$ confirmation population and shown in Figure~\ref{fig:si_failures}. Errors are in kcal~mol$^{-1}$. These examples are descriptive, not estimates of subgroup performance; no inferential tests or $p$ values are reported.}",
+        r"\caption{Four profiles selected by fixed rules from the $n=1{,}000$ confirmation population and shown in Figure~\ref{fig:si_failures}. Errors are in kcal~mol$^{-1}$. These examples are descriptive, not estimates of subgroup performance; no inferential tests or $p$ values are reported.}",
         r"\label{tab:si_representatives}",
         r"\scriptsize",
         r"\begin{tabular}{lp{2.2cm}crrrrrr}",
@@ -679,7 +684,7 @@ def _representatives_table() -> str:
     ]
     for _, row in rows.iterrows():
         lines.append(
-            f"{labels[row['role']]} & \\texttt{{{row['profile'][:8]}\\ldots}} & {row['central_bond_class']} & "
+            f"{labels[row['role']]} & \\texttt{{{row['profile'][:8]}\\ldots}} & {str(row['central_bond_class']).replace('other_central_bonds', 'Other').replace('-', '--')} & "
             f"{row['learned_active_profile_mae']:.2f} & {row['zero_shot_active_profile_mae']:.2f} & "
             f"{row['learned_equal_profile_mae']:.2f} & {row['learned_active_barrier_abs_error']:.2f} & "
             f"{row['zero_shot_active_barrier_abs_error']:.2f} & {row['learned_equal_barrier_abs_error']:.2f} {ROW_END}"
@@ -705,7 +710,7 @@ def _selective_effects_table() -> str:
     lines = [
         r"\begin{table}[H]",
         r"\centering",
-        r"\caption{Fresh-shard validation of the chemistry-distance gate at six labels ($n=1{,}000$ total; accepted $n=735$, rejected $n=265$). Values are paired relative error reductions in percent with 95\% profile-bootstrap intervals (5,000 resamples); positive values favour learned active acquisition. The accepted regime was defined by the frozen target-blind distance cutoff before shard-3 target-energy access. No null-hypothesis tests or $p$ values are reported.}",
+        r"\caption{Validation of the chemistry-distance cutoff on the fourth set at six labels ($n=1{,}000$ total; accepted $n=735$, rejected $n=265$). Values are paired relative error reductions in percent with 95\% profile-bootstrap intervals (5,000 resamples); positive values favour learned active acquisition. The accepted profiles were defined by the fixed distance cutoff, which uses no energies, before any shard-3 target energy was read. No null-hypothesis tests or $p$ values are reported.}",
         r"\label{tab:si_selective_effects}",
         r"\small",
         r"\begin{tabular}{lrlrr}",
@@ -741,7 +746,7 @@ def _selective_failures_table() -> str:
     lines = [
         r"\begin{table}[H]",
         r"\centering",
-        r"\caption{Joint two-endpoint regressions on the fresh shard at six labels. The Profiles column is $n$ for each stratum. A joint regression means learned active acquisition had both larger profile MAE and larger barrier absolute error than the named comparator. Entries are descriptive counts and proportions; the pre-specified concentration gate applied only to the zero-shot active comparison. No null-hypothesis tests or $p$ values are reported.}",
+        r"\caption{Joint two-endpoint regressions on the fourth set at six labels. The Profiles column is $n$ for each stratum. A joint regression means learned active acquisition had both larger profile MAE and larger barrier absolute error than the named comparator. Entries are descriptive counts and proportions; the predefined ordering criterion applied only to the comparison with zero-shot active acquisition. No null-hypothesis tests or $p$ values are reported.}",
         r"\label{tab:si_selective_failures}",
         r"\begin{tabular}{llrrr}",
         r"\toprule",

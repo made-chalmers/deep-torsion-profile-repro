@@ -1,0 +1,13 @@
+scaffold_group,comparator,metric,effect_type,effect,ci_low,ci_high,profile_count
+acyclic,zero_shot_active,profile_mae,relative_reduction,0.06452064612912689,-0.162146758027322,0.21206581932641122,27
+acyclic,zero_shot_active,barrier_abs_error,relative_reduction,0.0026212914312424562,,,27
+acyclic,learned_equal,profile_mae,relative_reduction,-0.03822362913776778,-0.224984749260264,0.12529168653716286,27
+acyclic,learned_equal,barrier_abs_error,relative_reduction,0.9192898189370959,0.7559658998127966,0.9939964648889803,27
+seen_development_scaffold,zero_shot_active,profile_mae,relative_reduction,0.12224831659328572,0.07968175382210177,0.22481823634936007,187
+seen_development_scaffold,zero_shot_active,barrier_abs_error,relative_reduction,0.06781826728614326,-0.0156640723687319,0.3747915542470469,187
+seen_development_scaffold,learned_equal,profile_mae,relative_reduction,-0.06352361277351859,-0.30106193799276193,0.23809587961806356,187
+seen_development_scaffold,learned_equal,barrier_abs_error,relative_reduction,0.4775523488976047,0.3040830900551175,0.9193076918346355,187
+unseen_development_scaffold,zero_shot_active,profile_mae,relative_reduction,0.1710825048653889,0.14644483191797614,0.19625548339874824,786
+unseen_development_scaffold,zero_shot_active,barrier_abs_error,relative_reduction,0.30628686286004736,0.14687493988162953,0.4500834087643034,786
+unseen_development_scaffold,learned_equal,profile_mae,relative_reduction,0.13752568921072228,0.09651995521082908,0.17682999908735741,786
+unseen_development_scaffold,learned_equal,barrier_abs_error,relative_reduction,0.883596190654683,0.8476006179409331,0.9139140625599345,786

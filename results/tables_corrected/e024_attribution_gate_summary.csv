@@ -1,0 +1,16 @@
+population,stratum,run,sum,count
+confirmation,all,regenerated_uma_s_1p2p1_spin0,3,4
+confirmation,all,regenerated_uma_s_1p2p1_spin1,2,4
+confirmation,all,registered_uma_s_1p2_spin0,4,4
+external,all,regenerated_uma_s_1p2p1_spin0,4,4
+external,all,regenerated_uma_s_1p2p1_spin1,3,4
+external,all,registered_uma_s_1p2_spin0,4,4
+selective,accepted,regenerated_uma_s_1p2p1_spin0,3,4
+selective,accepted,regenerated_uma_s_1p2p1_spin1,4,4
+selective,accepted,registered_uma_s_1p2_spin0,4,4
+selective,all,regenerated_uma_s_1p2p1_spin0,4,4
+selective,all,regenerated_uma_s_1p2p1_spin1,4,4
+selective,all,registered_uma_s_1p2_spin0,4,4
+selective,rejected,regenerated_uma_s_1p2p1_spin0,3,4
+selective,rejected,regenerated_uma_s_1p2p1_spin1,3,4
+selective,rejected,registered_uma_s_1p2_spin0,4,4

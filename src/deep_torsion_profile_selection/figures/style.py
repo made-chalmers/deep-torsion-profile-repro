@@ -3,17 +3,21 @@
 Figures are drawn at their printed width so that text prints at its nominal
 size. Each method keeps one colour and marker in every figure, and a paired
 contrast "versus" a comparator uses that comparator's colour and marker. The
-three method colours pass lightness, chroma, colour-vision-deficiency and
-contrast checks on a white page; markers provide a second, colour-free cue.
+colours are taken from the cold-blooded palette (palette.py); markers provide a
+second, colour-free cue.
 """
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterable
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.text import Text
+
+from deep_torsion_profile_selection.figures import palette
 
 MAIN_WIDTH = 6.5  # manuscript text width in inches
 SI_WIDTH = 6.85  # Supporting Information text width in inches
@@ -30,6 +34,32 @@ BLUE_FILL = "#EAF1F8"
 AMBER_FILL = "#FDF3E6"
 
 NEUTRAL = "#8A949E"
+
+# Continuous scales: the embedding cells and the acquisition score of Fig. 2,
+# and the shape-agreement groups of Fig. 3b.
+EMBEDDING_CMAP = LinearSegmentedColormap.from_list("embedding", [BLUE_FILL, BLUE])
+SCORE_CMAP = LinearSegmentedColormap.from_list("score", ["#FFFFFF", AMBER_FILL, AMBER])
+STRATUM_COLORS = ["#B8D0EA", "#86AFDB", "#5389C4", "#2563A6", "#163C66"]
+NITROGEN = "#3F68B5"
+
+# The cold-blooded palette (palette.py) is the default; FIGURE_PALETTE=classic
+# restores the colours above. The names BLUE, AMBER and TEAL are kept as the
+# roles of the three methods: under the cold-blooded palette they hold ice cyan
+# (proposed method and learned prior), blood red (zero-shot UMA and the
+# correction) and navy (learned equal spacing). The three method colours differ
+# by at least 35 CIELAB units under simulated deuteranopia and protanopia, and
+# each method also keeps its own marker.
+if os.environ.get("FIGURE_PALETTE", "coldblooded").lower() != "classic":
+    BLUE = palette.color(0.66, palette.BLOOD_ICE)
+    AMBER = palette.color(0.30, palette.BLOOD_ICE)
+    TEAL = palette.color(0.30, palette.NAVY_KHAKI)
+    BLUE_FILL = palette.tint(BLUE, 0.86)
+    AMBER_FILL = palette.tint(AMBER, 0.9)
+    NEUTRAL = palette.color(0.50, palette.BLOOD_ICE)
+    EMBEDDING_CMAP = palette.cmap(palette.BLOOD_ICE, 0.22, 0.92, name="embedding")
+    SCORE_CMAP = palette.cmap(palette.BLOOD_ICE, 0.30, 1.0, reverse=True, name="score")
+    STRATUM_COLORS = [palette.color(p, palette.BLOOD_ICE) for p in (0.24, 0.36, 0.48, 0.60, 0.72)]
+    NITROGEN = palette.color(0.42, palette.NAVY_KHAKI)
 
 METHOD_COLORS = {
     "learned_active": BLUE,

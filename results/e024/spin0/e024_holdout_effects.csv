@@ -1,0 +1,5 @@
+population,stratum,variant,comparator,metric,effect_type,effect,ci_low,ci_high,profile_count
+holdout,all,registered,zero_shot_active,profile_mae,relative_reduction,0.35695805566315364,0.32045397015306437,0.39210996381326396,500
+holdout,all,registered,zero_shot_active,barrier_abs_error,relative_reduction,0.3241230709621882,0.11696321668729044,0.49600719265361265,500
+holdout,all,registered,learned_equal,profile_mae,relative_reduction,0.07937574393886071,0.027078408841526513,0.12859723657209135,500
+holdout,all,registered,learned_equal,barrier_abs_error,relative_reduction,0.691214322370902,0.5825923529910298,0.7788529960055938,500

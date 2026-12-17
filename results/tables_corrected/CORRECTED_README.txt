@@ -1,0 +1,3 @@
+Tables rebuilt from E024 with spin multiplicity 1 (corrected). Registered tables (spin 0) remain in results/tables.
+Tables that this run does not regenerate are copied unchanged from results/tables. Besides the target-blind tables (chemistry, distances, scan characteristics, searches without a prior), these are the development-stage tables e001-e004b, which used spin 0, and the learned-active reference values in e023_summary_report.json, which are the spin-0 results. The corrected development hold-out effects are in e004c_endpoint_effects.csv.
+Representative-curve metric replay difference: 3.740497707127588e-07

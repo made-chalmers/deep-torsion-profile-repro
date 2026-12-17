@@ -1,0 +1,111 @@
+{
+  "profiles": 1000,
+  "full_circle_profiles": 758,
+  "central_bond_in_ring": 193,
+  "frames_with_bond_change_any": 1,
+  "symmetric_heavy_switch_over_60_profiles": 483,
+  "symmetric_heavy_switch_over_30_profiles": 643,
+  "raw_heavy_switch_over_60_profiles": 491,
+  "symmetric_polar_h_switch_over_60_profiles": 19,
+  "median_switch_pairs_when_present": 2.0,
+  "switch_by_ring_central_bond": {
+    "false": {
+      "sum": 422,
+      "size": 807
+    },
+    "true": {
+      "sum": 61,
+      "size": 193
+    }
+  },
+  "median_max_energy_step_at_switch_kcal_mol": 3.4978934273822238,
+  "median_energy_step_kcal_mol": 1.0431372816092335,
+  "dft_minima_distribution_full_circle": {
+    "0": 15,
+    "1": 60,
+    "2": 279,
+    "3": 244,
+    "4": 116,
+    "5": 34,
+    "6": 8,
+    "7": 2
+  },
+  "dft_maxima_distribution_full_circle": {
+    "0": 5,
+    "1": 42,
+    "2": 279,
+    "3": 261,
+    "4": 126,
+    "5": 35,
+    "6": 8,
+    "7": 2
+  },
+  "more_than_one_minimum_fraction_full_circle": 0.9010554089709762,
+  "atom_map_consistent": {
+    "True": 1000
+  },
+  "median_abs_raw_energy": 572657.1618165548,
+  "learned_active_reference": {
+    "0": {
+      "barrier_mean": 1.2332,
+      "barrier_within_0p5": 0.339,
+      "profile_mae_mean": 0.8438
+    },
+    "1": {
+      "barrier_mean": 1.0728,
+      "barrier_within_0p5": 0.367,
+      "profile_mae_mean": 0.835
+    },
+    "2": {
+      "barrier_mean": 0.5741,
+      "barrier_within_0p5": 0.686,
+      "profile_mae_mean": 0.7041
+    },
+    "4": {
+      "barrier_mean": 0.2183,
+      "barrier_within_0p5": 0.895,
+      "profile_mae_mean": 0.4662
+    },
+    "6": {
+      "barrier_mean": 0.1525,
+      "barrier_within_0p5": 0.949,
+      "profile_mae_mean": 0.3399
+    }
+  },
+  "budgets_to_match::bracketing_search_coarse3": {
+    "barrier_mean_matching_learned_4": 12,
+    "barrier_within_0p5_matching_learned_4": 12,
+    "barrier_mean_matching_learned_6": null,
+    "barrier_within_0p5_matching_learned_6": null
+  },
+  "budgets_to_match::bracketing_search_coarse4": {
+    "barrier_mean_matching_learned_4": 12,
+    "barrier_within_0p5_matching_learned_4": 12,
+    "barrier_mean_matching_learned_6": null,
+    "barrier_within_0p5_matching_learned_6": null
+  },
+  "budgets_to_match::bracketing_search_coarse6": {
+    "barrier_mean_matching_learned_4": 12,
+    "barrier_within_0p5_matching_learned_4": 12,
+    "barrier_mean_matching_learned_6": null,
+    "barrier_within_0p5_matching_learned_6": null
+  },
+  "budgets_to_match::equal_spacing_interpolation": {
+    "barrier_mean_matching_learned_4": null,
+    "barrier_within_0p5_matching_learned_4": null,
+    "barrier_mean_matching_learned_6": null,
+    "barrier_within_0p5_matching_learned_6": null
+  },
+  "budgets_to_match::path_gp_active": {
+    "barrier_mean_matching_learned_4": null,
+    "barrier_within_0p5_matching_learned_4": null,
+    "barrier_mean_matching_learned_6": null,
+    "barrier_within_0p5_matching_learned_6": null
+  },
+  "budgets_to_match::path_gp_variance": {
+    "barrier_mean_matching_learned_4": null,
+    "barrier_within_0p5_matching_learned_4": null,
+    "barrier_mean_matching_learned_6": null,
+    "barrier_within_0p5_matching_learned_6": null
+  }
+}

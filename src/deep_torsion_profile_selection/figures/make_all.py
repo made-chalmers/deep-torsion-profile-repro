@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import matplotlib as mpl
@@ -23,6 +24,11 @@ from deep_torsion_profile_selection.figures.common import (
     draw_minimum,
     estimate_and_error,
     registered_minimum_handle,
+)
+from deep_torsion_profile_selection.figures.molecules import (
+    dataset_overview,
+    distance_schematic,
+    shape_agreement,
 )
 from deep_torsion_profile_selection.figures.schematic import HEIGHT as OVERVIEW_HEIGHT
 from deep_torsion_profile_selection.figures.schematic import SPLIT as OVERVIEW_SPLIT
@@ -54,7 +60,8 @@ from deep_torsion_profile_selection.sparse_acquisition import (
     gp_posterior,
 )
 
-TABLES = Path("results/tables")
+# The corrected (E024, spin multiplicity 1) tables are selected with TORSION_TABLES.
+TABLES = Path(os.environ.get("TORSION_TABLES", "results/tables"))
 FIGURES = Path("results/figures")
 PAPER = Path("paper")
 ORANGE = AMBER
@@ -161,7 +168,7 @@ def toc_graphic() -> None:
     axis.text(
         0.155,
         0.12,
-        "transfer",
+        "many molecules",
         ha="center",
         va="center",
         color=BLUE,
@@ -180,8 +187,8 @@ def toc_graphic() -> None:
         )
     )
 
-    # The right-hand profile integrates a transferred prior and adaptive target
-    # reveals. Curves are illustrative and deliberately contain no study data.
+    # The right-hand profile combines the learned prior with a few targeted DFT
+    # energies. Curves are illustrative and deliberately contain no study data.
     x = np.linspace(0.42, 0.97, 160)
     phase = np.linspace(-np.pi, np.pi, x.size)
     reconstruction = 0.54 - 0.20 * np.cos(phase) + 0.08 * np.cos(2 * phase + 0.4)
@@ -218,9 +225,9 @@ def toc_graphic() -> None:
     )
     axis.text(0.49, 0.86, "prior", color=BLUE, fontsize=10.0, fontweight="bold")
     axis.text(
-        0.80,
+        0.775,
         0.12,
-        "adaptive DFT reveals",
+        "targeted DFT energies",
         ha="center",
         va="center",
         color=ORANGE,
@@ -345,7 +352,7 @@ def method_overview() -> None:
             ha="left",
             va="center",
         )
-    _save(fig, "fig1_method")
+    _save(fig, "fig2_method")
 
 
 def _curve(
@@ -382,10 +389,10 @@ def label_efficiency() -> None:
     reliability = reliability[np.isclose(reliability["threshold_kcal_mol"], 0.5)]
     methods = [*METHODS, "equal_spacing_interpolation"]
     ticks = {
-        "profile_mae": [0.3, 0.5, 1, 2, 5],
-        "barrier_abs_error": [0.1, 0.2, 0.5, 1, 2, 5, 10],
+        "profile_mae": [0.1, 0.2, 0.5, 1, 2, 5],
+        "barrier_abs_error": [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10],
     }
-    limits = {"profile_mae": (0.25, 6.5), "barrier_abs_error": (0.08, 16)}
+    limits = {"profile_mae": (0.08, 6.5), "barrier_abs_error": (0.02, 16)}
     mean_titles = {
         "profile_mae": "Mean profile MAE",
         "barrier_abs_error": "Mean barrier error",
@@ -432,21 +439,108 @@ def label_efficiency() -> None:
         ncol=4,
     )
     label_panels(fig, zip(axes.ravel(), "abcd", strict=True))
-    _save(fig, "fig2_label_efficiency")
+    _save(fig, "fig4_label_efficiency")
 
 
 def ablation() -> None:
+    """Every six-label variant, and prior-free search up to twelve labels."""
+    fig = plt.figure(figsize=(MAIN_WIDTH, 5.7), layout="constrained")
+    outer = fig.add_gridspec(2, 1, height_ratios=[3.1, 2.45])
+    upper = outer[0].subgridspec(1, 2)
+    lower = outer[1].subgridspec(1, 2)
+    top = [fig.add_subplot(upper[0, 0])]
+    top.append(fig.add_subplot(upper[0, 1], sharey=top[0]))
+    bottom = [fig.add_subplot(lower[0, 0]), fig.add_subplot(lower[0, 1])]
+    _ablation_axes(top)
+    _prior_free_search_axes(bottom)
+    label_panels(fig, zip([*top, *bottom], "abcd", strict=True))
+    _save(fig, "fig5_ablation")
+
+
+def _prior_free_search_axes(axes: list[plt.Axes]) -> None:
+    """Barrier error and reliability of searches with and without a prior."""
+    summary = pd.read_csv(TABLES / "e023_prior_free_budget_summary.csv")
+    reference = pd.read_csv(TABLES / "confirmation_budget_summary.csv")
+    reliability = pd.read_csv(TABLES / "confirmation_reliability_by_budget.csv")
+    reliability = reliability[
+        np.isclose(reliability["threshold_kcal_mol"], 0.5)
+        & (reliability["metric"] == "barrier_abs_error")
+    ]
+    reference = reference[reference["metric"] == "barrier_abs_error"]
+    searches = [
+        ("bracketing_search_coarse4", "Bracketing search, no model", INK, "v", "-"),
+        ("path_gp_active", "GP without prior, targeted", MID, "P", (0, (3, 1.5))),
+        ("equal_spacing_interpolation", "Interpolation, no model", METHOD_COLORS["equal_spacing_interpolation"], "D", ":"),
+    ]
+    for axis, (column, title, scale) in zip(
+        axes,
+        [
+            ("barrier_mean", "Mean barrier error", 1.0),
+            ("barrier_within_0p5", f"Barrier errors $\\leq$0.5 {KCAL}", 100.0),
+        ],
+        strict=True,
+    ):
+        for method, label, color, marker, linestyle in searches:
+            rows = summary[summary["method"] == method].sort_values("budget")
+            rows = rows[rows["budget"] >= 1]
+            axis.fill_between(
+                rows["budget"], scale * rows[f"{column}_low"], scale * rows[f"{column}_high"],
+                color=color, alpha=0.12, linewidth=0,
+            )
+            axis.plot(
+                rows["budget"], scale * rows[column], color=color, marker=marker,
+                markersize=3.6, markeredgecolor="white", markeredgewidth=0.4,
+                linestyle=linestyle, linewidth=1.2, label=label,
+            )
+        for method in ("zero_shot_active", "learned_active"):
+            if column == "barrier_mean":
+                rows = reference[reference["method"] == method].sort_values("budget")
+                values, low, high = rows["mean"], rows["ci_low"], rows["ci_high"]
+            else:
+                rows = reliability[reliability["method"] == method].sort_values("budget")
+                values, low, high = rows["rate"], rows["ci_low"], rows["ci_high"]
+            rows_budget = rows["budget"]
+            keep = rows_budget >= 1
+            axis.fill_between(
+                rows_budget[keep], scale * low[keep], scale * high[keep],
+                color=METHOD_COLORS[method], alpha=0.14, linewidth=0,
+            )
+            axis.plot(
+                rows_budget[keep], scale * values[keep], color=METHOD_COLORS[method],
+                marker=METHOD_MARKERS[method], markersize=4.2, markeredgecolor="white",
+                markeredgewidth=0.5, linewidth=1.4, label=METHOD_LABELS[method],
+                zorder=3 if method == "learned_active" else 2,
+            )
+        axis.set_title(title)
+        axis.set_xlabel(LABELS_AXIS)
+        axis.set_xticks([1, 2, 4, 6, 8, 10, 12])
+        axis.set_xlim(0.6, 12.4)
+        axis.grid(axis="y")
+    axes[0].set_yscale("log")
+    ticks = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5]
+    axes[0].set_ylim(0.02, 10)
+    axes[0].yaxis.set_major_locator(FixedLocator(ticks))
+    axes[0].yaxis.set_minor_locator(NullLocator())
+    axes[0].set_yticklabels([f"{value:g}" for value in ticks])
+    axes[0].set_ylabel(f"Error ({KCAL})")
+    axes[1].set_ylim(0, 100)
+    axes[1].set_yticks([0, 25, 50, 75, 100])
+    axes[1].set_ylabel("Profiles (%)")
+    axes[1].legend(loc="lower right", fontsize=6.2, borderaxespad=0.2)
+
+
+def _ablation_axes(axes: list[plt.Axes]) -> None:
     """Every six-label variant, grouped by the prior it uses."""
     table = pd.read_csv(TABLES / "confirmation_six_reveal_comparison.csv")
     rows_spec = [
         (None, "Learned prior"),
-        ("learned_active", "Extrema-weighted (proposed)"),
+        ("learned_active", "Targeted (proposed)"),
         ("learned_variance", "Uncertainty sampling"),
         ("learned_equal", "Equal spacing"),
         (None, "Zero-shot UMA prior"),
-        ("zero_shot_active", "Extrema-weighted"),
+        ("zero_shot_active", "Targeted"),
         (None, "No prior"),
-        ("path_gp_active", "GP, extrema-weighted"),
+        ("path_gp_active", "GP, targeted"),
         ("path_gp_variance", "GP, uncertainty sampling"),
         ("random_path_gp", "GP, random"),
         ("equal_spacing_interpolation", "Interpolation"),
@@ -454,9 +548,6 @@ def ablation() -> None:
     y_positions = np.arange(len(rows_spec), dtype=float)[::-1]
     limits = {"profile_mae": 1.95, "barrier_abs_error": 2.75}
 
-    fig, axes = plt.subplots(
-        1, 2, figsize=(MAIN_WIDTH, 3.1), sharey=True, layout="constrained"
-    )
     for axis, metric in zip(axes, METRICS, strict=True):
         subset = table[table["metric"] == metric].set_index("method")
         proposed = float(subset.loc["learned_active", "mean"])
@@ -506,8 +597,6 @@ def ablation() -> None:
             tick.set_fontweight("bold")
     axes[0].set_ylim(-0.6, len(rows_spec) - 0.4)
     axes[1].tick_params(axis="y", labelleft=False)
-    label_panels(fig, [(axes[0], "a"), (axes[1], "b")])
-    _save(fig, "fig3_ablation")
 
 
 def generalization() -> None:
@@ -527,14 +616,14 @@ def generalization() -> None:
         groups,
         thresholds_for={"External shard", "Confirmation shard"},
     )
-    axes[0].set_xlim(-2, 38)
-    axes[1].set_xlim(-3, 83)
+    axes[0].set_xlim(-8, 38)
+    axes[1].set_xlim(-8, 100)
     handles, labels = axes[0].get_legend_handles_labels()
     handles.append(registered_minimum_handle())
     labels.append("Pre-specified minimum effect")
     fig.legend(handles, labels, loc="outside upper center", ncol=3)
     label_panels(fig, [(axes[0], "a"), (axes[1], "b")])
-    _save(fig, "fig4_generalization")
+    _save(fig, "fig6_generalization")
 
 
 def applicability_gate() -> None:
@@ -546,8 +635,13 @@ def applicability_gate() -> None:
     if set(selected["profile_count"]) != {265, 735}:
         raise ValueError("Unexpected E016 selective-use population counts")
 
-    fig = plt.figure(figsize=(MAIN_WIDTH, 2.8), layout="constrained")
-    grid = fig.add_gridspec(1, 3, width_ratios=[0.95, 1.45, 0.9])
+    fig = plt.figure(figsize=(MAIN_WIDTH, 5.0), layout="constrained")
+    outer = fig.add_gridspec(2, 1, height_ratios=[2.15, 2.85])
+    top = outer[0].subgridspec(1, 3, width_ratios=[1.3, 0.85, 0.85])
+    grid = outer[1].subgridspec(1, 3, width_ratios=[0.95, 1.45, 0.9])
+    schematic_axis = fig.add_subplot(top[0, 0])
+    example_axes = [fig.add_subplot(top[0, 1]), fig.add_subplot(top[0, 2])]
+    distance_schematic(schematic_axis, example_axes, TABLES)
     quartile_axis = fig.add_subplot(grid[0, 0])
     effect_axis = fig.add_subplot(grid[0, 1])
     failure_axis = fig.add_subplot(grid[0, 2])
@@ -584,7 +678,7 @@ def applicability_gate() -> None:
     quartile_axis.axhline(0, color=INK, linewidth=0.6)
     quartile_axis.axvline(2.5, color=INK, linewidth=0.8, linestyle=":")
     quartile_axis.annotate(
-        "frozen\ncutoff",
+        "fixed\ncutoff",
         (2.5, 1.0),
         xycoords=("data", "axes fraction"),
         xytext=(3, -2),
@@ -598,7 +692,7 @@ def applicability_gate() -> None:
     quartile_axis.set_xlim(-0.5, 3.5)
     quartile_axis.set_ylabel("Reduction vs zero-shot active (%)")
     quartile_axis.set_xlabel("Chemistry-distance quartile")
-    quartile_axis.set_title("Confirmation shard")
+    quartile_axis.set_title("Confirmation set")
     quartile_axis.grid(axis="y")
     quartile_axis.legend(loc="lower left", fontsize=6.2, borderaxespad=0.1)
 
@@ -627,7 +721,7 @@ def applicability_gate() -> None:
         draw_minimum(effect_axis, REGISTERED_MINIMUM[key], row_y + 0.13, half=0.11)
     effect_axis.axvline(0.0, color=INK, linewidth=0.6)
     effect_axis.axhline(1.5, color=LIGHT, linewidth=0.6)
-    effect_axis.set_xlim(-2, 88)
+    effect_axis.set_xlim(-40, 100)
     effect_axis.set_ylim(-0.5, len(rows_spec) - 0.5)
     short_contrast = {
         "zero_shot_active": "vs zero-shot",
@@ -642,7 +736,7 @@ def applicability_gate() -> None:
     )
     effect_axis.tick_params(axis="y", length=0)
     effect_axis.set_xlabel("Relative error reduction (%)")
-    effect_axis.set_title("Fresh shard, by gate")
+    effect_axis.set_title("Fourth set, by cutoff")
     effect_axis.grid(axis="x")
 
     failure_y = np.arange(len(COMPARATORS), dtype=float)[::-1]
@@ -701,7 +795,7 @@ def applicability_gate() -> None:
             markersize=4.6,
             markerfacecolor=MID,
             markeredgecolor=MID,
-            label="Accepted by gate, n = 735",
+            label="Accepted (within cutoff), n = 735",
         ),
         Line2D(
             [],
@@ -715,21 +809,41 @@ def applicability_gate() -> None:
         ),
         registered_minimum_handle("Pre-specified minimum (accepted)"),
     ]
-    fig.legend(handles=legend_handles, loc="outside upper right", ncol=3)
-    label_panels(fig, [(quartile_axis, "a"), (effect_axis, "b"), (failure_axis, "c")])
-    _save(fig, "fig5_applicability_gate")
+    fig.legend(handles=legend_handles, loc="outside lower center", ncol=3)
+    label_panels(
+        fig,
+        [
+            (schematic_axis, "a"),
+            (quartile_axis, "b"),
+            (effect_axis, "c"),
+            (failure_axis, "d"),
+        ],
+    )
+    _save(fig, "fig7_chemistry_distance")
+
+
+def dataset_figure() -> None:
+    fig = dataset_overview(TABLES)
+    _save(fig, "fig1_dataset")
+
+
+def shape_figure() -> None:
+    fig = shape_agreement(TABLES)
+    _save(fig, "fig3_shape_agreement")
 
 
 def main() -> None:
     with mpl.rc_context(TOC_STYLE):
         toc_graphic()
     apply_style()
+    dataset_figure()
     method_overview()
+    shape_figure()
     label_efficiency()
     ablation()
     generalization()
     applicability_gate()
-    print("Generated the TOC graphic and five manuscript figures.")
+    print("Generated the TOC graphic and seven manuscript figures.")
 
 
 if __name__ == "__main__":

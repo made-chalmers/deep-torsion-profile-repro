@@ -1,0 +1,17 @@
+method,method_label,budget,metric,mean,ci_low,ci_high,profile_count,bootstrap_repeats
+learned_active,Learned active (proposed),6,barrier_abs_error,0.039410973821863975,0.010695493400027931,0.09246364451702153,1000,5000
+learned_active,Learned active (proposed),6,profile_mae,0.11751049523742912,0.09431021120095909,0.15912836115209011,1000,5000
+zero_shot_active,"Zero-shot UMA, active",6,barrier_abs_error,0.04578239376865219,0.015365739613682506,0.10399517618920585,1000,5000
+zero_shot_active,"Zero-shot UMA, active",6,profile_mae,0.13874678854309497,0.11391906658753888,0.18516766782443791,1000,5000
+learned_equal,"Learned prior, equal spacing",6,barrier_abs_error,0.14180362483856904,0.10209728074521598,0.209686589682942,1000,5000
+learned_equal,"Learned prior, equal spacing",6,profile_mae,0.12705181172355648,0.10924642721768944,0.15502014825198487,1000,5000
+learned_variance,"Learned prior, variance only",6,barrier_abs_error,0.1747796357070423,0.1329791583328137,0.24646960881181484,1000,5000
+learned_variance,"Learned prior, variance only",6,profile_mae,0.1362425637583002,0.11830390086792536,0.165566942102163,1000,5000
+equal_spacing_interpolation,Equal-spacing interpolation,6,barrier_abs_error,0.8850625,0.796837109375,0.977408203125,1000,5000
+equal_spacing_interpolation,Equal-spacing interpolation,6,profile_mae,1.048684812717791,1.0048577229550453,1.092067311906642,1000,5000
+path_gp_active,"Path-local GP, extrema active",6,barrier_abs_error,1.0656820269149216,0.956606403030572,1.1786100044783485,1000,5000
+path_gp_active,"Path-local GP, extrema active",6,profile_mae,1.3530023853803916,1.2979326840223504,1.409214593967052,1000,5000
+path_gp_variance,"Path-local GP, variance only",6,barrier_abs_error,1.3215839998795724,1.204095824182287,1.4518076682001309,1000,5000
+path_gp_variance,"Path-local GP, variance only",6,profile_mae,1.0508220047798769,1.0090758623832308,1.0947579718318767,1000,5000
+random_path_gp,"Path-local GP, random",6,barrier_abs_error,2.170282898869301,2.054295166749491,2.2864097682314273,1000,5000
+random_path_gp,"Path-local GP, random",6,profile_mae,1.5169686253518824,1.454883472832997,1.580467170109368,1000,5000

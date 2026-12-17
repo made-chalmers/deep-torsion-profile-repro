@@ -1,0 +1,7 @@
+stratum,comparator,profile_count,double_regression_count,double_regression_rate
+all,zero_shot_active,1000,49,0.049
+all,learned_equal,1000,27,0.027
+accepted,zero_shot_active,735,30,0.04081632653061224
+accepted,learned_equal,735,17,0.02312925170068027
+rejected,zero_shot_active,265,19,0.07169811320754717
+rejected,learned_equal,265,10,0.03773584905660377

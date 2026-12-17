@@ -1,0 +1,10 @@
+run,method,profile_mae,barrier_abs_error
+stored_single,learned_active,0.11751049596598988,0.039410974602482315
+stored_single,zero_shot_active,0.1387467892029478,0.045782395005635274
+stored_single,learned_equal,0.12787259875575496,0.1432022077902294
+target_double,learned_active,0.11495713868828542,0.038215762674426355
+target_double,zero_shot_active,0.13585370977848404,0.04407438117483166
+target_double,learned_equal,0.1254512411697218,0.1404647393727108
+target_double_prior_perturbed,learned_active,0.11762030907958541,0.039107858639820386
+target_double_prior_perturbed,zero_shot_active,0.1381213176673862,0.045093845892822323
+target_double_prior_perturbed,learned_equal,0.12905596933101937,0.14375040256739471

@@ -1,0 +1,3 @@
+metric,proposed_method,proposed_budget,proposed_mean,comparator_method,comparator_budget,comparator_mean,absolute_reduction,absolute_ci_low,absolute_ci_high,relative_reduction,relative_ci_low,relative_ci_high,profile_count,bootstrap_repeats
+profile_mae,learned_active,4,0.15051343226768155,learned_equal,6,0.12705181172355648,-0.023461620544125067,-0.04483491314982039,-0.009864054886227477,-0.18466183382865586,-0.2963984987006495,-0.08055986568182208,1000,5000
+barrier_abs_error,learned_active,4,0.0629001519267127,learned_equal,6,0.14180362483856904,0.07890347291185634,0.047654607011268085,0.09986352668777967,0.5564277570596733,0.24054631884159483,0.8520933251302508,1000,5000

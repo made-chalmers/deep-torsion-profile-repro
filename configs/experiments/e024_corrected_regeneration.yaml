@@ -1,0 +1,40 @@
+experiment_id: E024
+classification: correction_and_post_confirmatory_analyses
+reason: >
+  The registered pipeline passed atoms.info["spin"] = 0 to the UMA OMol task,
+  which expects the spin multiplicity (1 for the closed-shell THEMol molecules).
+  E024 regenerates every UMA prediction with the original and the correct spin
+  input and re-runs every registered evaluation with unchanged code.
+model:
+  checkpoint: uma-s-1p2p1.pt
+  checkpoint_sha256: b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce
+  registered_checkpoint: uma-s-1p2.pt
+  registered_checkpoint_sha256: ba5c0d912efa22dc238e5fb1b5b7f66ee2e68c48c1b95b7cfd7fe1da5938398b
+  task_name: omol
+  fairchem_core: 2.21.0
+  spin_inputs: [0, 1]
+  corrected_spin_input: 1
+method_config: configs/experiments/e006b_confirmation.yaml
+populations:
+  development: shard 0, the two registered 500-profile blocks (block 2 must match E004B)
+  holdout: development block 2 with a correction fitted on block 1
+  external: shard 1, the registered E005B profiles
+  confirmation: shard 2, the registered E006B profiles
+  selective: shard 3, the registered E016B assignment (target-blind, UMA-independent)
+positive_control:
+  prior_free_methods_reproduce_stored_tables_kcal_mol: 1.0e-9
+  populations: [external, confirmation]
+analyses:
+  E024B:
+    - registered and offset-invariant (E022) evaluation of all populations
+    - learning curve with 250, 500, 1000, 2000 and 4000 development profiles
+    - committee and committee-times-extremum-weight selection
+    - target-blind and label-based indicators of unreliable reconstructions
+    - posterior check with margins 0.25, 0.5 and 1.0 kcal/mol and at most three extra labels
+  E024C: double-precision targets and rounding-perturbed priors for the three primary methods
+  attribution: registered (UMA-S 1.2, spin 0) versus regenerated spin 0 and spin 1 on identical profiles
+decision_rule_reported: >
+  The registered four-criterion rule of E005B, E006B and E016C is re-applied
+  unchanged to the corrected predictions and reported alongside the registered
+  outcome; the corrected confirmation is not blind to shard 2.
+bootstrap_repeats: 5000

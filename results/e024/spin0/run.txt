@@ -1,0 +1,1 @@
+spin multiplicity passed to UMA: 0; parts main; sizes 250

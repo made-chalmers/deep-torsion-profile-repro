@@ -1,0 +1,7 @@
+analysis_type,comparator,metric,direction,accepted_count,rejected_count,accepted_estimate,rejected_estimate,effect,ci_low,ci_high,bootstrap_repeats
+relative_reduction_interaction,zero_shot_active,profile_mae,accepted_minus_rejected,735,265,0.17114238093682643,0.12212889731561738,0.04901348362120905,5.282683278533101e-05,0.09761043243647433,5000
+relative_reduction_interaction,zero_shot_active,barrier_abs_error,accepted_minus_rejected,735,265,0.30210637368070425,0.02331598912040278,0.2787903845603015,-0.011476820760376856,0.6548258203592738,5000
+joint_regression_risk_interaction,zero_shot_active,both_endpoints,rejected_minus_accepted,735,265,0.04081632653061224,0.07169811320754717,0.030881786676934926,-0.0017199332563213945,0.06546014632268002,5000
+relative_reduction_interaction,learned_equal,profile_mae,accepted_minus_rejected,735,265,0.17253394016738988,0.26234431406941927,-0.0898103739020294,-0.26331680880956604,0.0961604606769702,5000
+relative_reduction_interaction,learned_equal,barrier_abs_error,accepted_minus_rejected,735,265,0.9218499254605796,0.8852045079829796,0.036645417477600084,-0.020073403615364294,0.08962398217562789,5000
+joint_regression_risk_interaction,learned_equal,both_endpoints,rejected_minus_accepted,735,265,0.02312925170068027,0.03773584905660377,0.014606597355923501,-0.009703504043126684,0.04132973944294699,5000

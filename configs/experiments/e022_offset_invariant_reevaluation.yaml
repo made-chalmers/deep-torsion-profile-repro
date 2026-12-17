@@ -1,0 +1,55 @@
+experiment: E022
+classification: post_confirmatory_sensitivity
+# Estimate the unknown energy offset between prior and target from the revealed
+# labels by generalized least squares (the infinite-variance limit of a constant
+# kernel). The first label then fixes the offset and carries no shape
+# information, and profile shape is independent of target centring.
+gp_marginalize_offset: true
+replay_tolerance_kcal_mol: 1.0e-6
+proposed_prior: torsion_local_uma_mlp
+zero_shot_prior: zero_shot_uma_omol
+budgets: [0, 1, 2, 4, 6]
+primary_budget: 6
+gp_noise_variance: 0.0025
+random_trajectories: 20
+bootstrap_repeats: 5000
+methods:
+  - learned_active
+  - learned_variance
+  - learned_equal
+  - zero_shot_active
+  - path_gp_active
+  - path_gp_variance
+  - equal_spacing_interpolation
+  - random_path_gp
+frozen_lengthscales_rad:
+  learned_active: 0.70
+  learned_variance: 0.70
+  learned_equal: 0.70
+  zero_shot_active: 0.70
+  path_gp_active: 0.35
+  path_gp_variance: 0.35
+  random_path_gp: 0.70
+primary_comparators:
+  zero_shot_active:
+    minimum_profile_mae_reduction: 0.10
+    minimum_barrier_error_reduction: 0.15
+  learned_equal:
+    minimum_profile_mae_reduction: 0.05
+    minimum_barrier_error_reduction: 0.25
+populations:
+  - name: external
+    role: external_shard_assessment
+    predictions: data/processed/e005b_external_predictions.csv.gz
+    stored_table: results/tables/e005b_external_sparse_acquisition.csv.gz
+  - name: confirmation
+    role: confirmation
+    predictions: data/processed/e006b_confirmation_predictions.csv.gz
+    stored_table: results/tables/e006b_confirmation_sparse_acquisition.csv.gz
+  - name: selective
+    role: selective_external_validation
+    predictions: data/processed/e016c_selective_predictions.csv.gz
+    stored_table: results/tables/e016c_selective_sparse_acquisition.csv.gz
+    strata: results/tables/e016c_selective_profile_strata.csv
+output_directory: results/tables
+audit: results/source_audit/e022_offset_invariant_reevaluation.json

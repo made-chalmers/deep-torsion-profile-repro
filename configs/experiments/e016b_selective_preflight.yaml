@@ -1,0 +1,49 @@
+version: 1
+experiment_id: E016B
+classification: target_blind_preflight
+source_h5: data/raw/TorsionScan/torsion_3.h5
+source_sha256: 07fecf621d39abb784e95ef2db6843fa2aaa2ac77a32d19031a5c1ecc4b7cd9c
+model_alias: uma-s-1p2
+task_name: omol
+device: cuda
+checkpoint_sha256: ba5c0d912efa22dc238e5fb1b5b7f66ee2e68c48c1b95b7cfd7fe1da5938398b
+minimum_constraints: 12
+evaluation_profiles: 1000
+cache_directory: data/processed/e016b_target_blind_profile_cache
+inputs:
+  source_authentication: results/source_audit/e016a_fourth_shard_authentication.json
+  threshold_source: results/tables/confirmation_profile_characteristics.csv
+  threshold_source_sha256: 857cbc97421d9dd6f3a4a2795993d4de1a9070c6eb26c2699febd539ff01884b
+  threshold_audit: results/source_audit/e014_applicability_failure_atlas.json
+  threshold_audit_sha256: 0e3c5721ef45fbb4ab7e25c343b06a68bd9bc3ddb2fdaa415c1d003c5484f7a8
+  development_caches:
+    - path: data/processed/e002b_profile_cache
+      file_glob: "*.npz"
+      expected_files: 500
+      inventory_sha256: f80b587f52ad6a977a9a3a342e034867d2e465afe8569b5c7076380401937866
+    - path: data/processed/e004b_fresh_profile_cache
+      file_glob: "*.npz"
+      expected_files: 500
+      inventory_sha256: c4d246639b8005e6c3bad13fea2563e0e1ca3c9f79c15855d8c5471ec3901210
+  additional_excluded_molecule_files:
+    - data/processed/e005b_external_predictions.csv.gz
+    - data/processed/e006b_confirmation_predictions.csv.gz
+risk_rule:
+  name: fixed_e014_q3_distance_boundary
+  maximum_torsion_descriptor_distance: 0.36510628559673813
+  threshold_derivation: >
+    The numeric cutoff is the target-blind 75th percentile of the E006B
+    torsion-descriptor distance recorded by E014. E014 outcomes motivated this
+    new rule, so only the untouched E016 shard can evaluate it.
+  torsion_descriptor:
+    feature_schema: torsion-local-uma-v1
+    chemistry_slice: [0, 16]
+    torsion_element_slice: [12, 16]
+    central_positions: [1, 2]
+readiness_gates:
+  minimum_accepted: 600
+  minimum_rejected: 100
+  minimum_coverage: 0.60
+  maximum_coverage: 0.90
+output_assignments: data/processed/e016b_selective_assignments.csv
+output_json: results/source_audit/e016b_selective_preflight.json

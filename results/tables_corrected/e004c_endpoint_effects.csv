@@ -1,0 +1,5 @@
+comparator,metric,effect_type,effect,ci_low,ci_high,profile_count
+zero_shot_active,profile_mae,relative_reduction,0.1418812263245131,0.1108252779950868,0.1722483799119073,500
+zero_shot_active,barrier_abs_error,relative_reduction,0.1038253688607115,-0.0486623201003511,0.2443075582235641,500
+learned_equal,profile_mae,relative_reduction,0.1667092577682645,0.1184192344593076,0.2121244079587777,500
+learned_equal,barrier_abs_error,relative_reduction,0.8596686645544291,0.8081444536064019,0.9016274053278672,500

@@ -16,7 +16,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import yaml
-from matplotlib.colors import LinearSegmentedColormap, to_rgb
+from matplotlib.colors import to_rgb
 from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
 from matplotlib.patches import (
@@ -36,10 +36,13 @@ from deep_torsion_profile_selection.figures.style import (
     AMBER_FILL,
     BLUE,
     BLUE_FILL,
+    EMBEDDING_CMAP,
     FAINT,
     INK,
     LIGHT,
     MID,
+    NITROGEN,
+    SCORE_CMAP,
 )
 from deep_torsion_profile_selection.sparse_acquisition import gp_posterior
 
@@ -95,13 +98,13 @@ LETTER_PLACES = {
     "d": (2.1, 1.45),
 }
 
-ELEMENT_COLOURS = {"C": "#5A6169", "N": "#3F68B5", "H": "#EEF1F4"}
+ELEMENT_COLOURS = {"C": "#5A6169", "N": NITROGEN, "H": "#EEF1F4"}
 ELEMENT_RADII = {"C": 0.38, "N": 0.38, "H": 0.23}  # angstrom, drawn size
 BOND_COLOUR = "#8E969F"
 SHADOW = "#1B2733"
 
-EMBEDDING = LinearSegmentedColormap.from_list("embedding", [BLUE_FILL, BLUE])
-SCORE = LinearSegmentedColormap.from_list("score", ["#FFFFFF", AMBER_FILL, AMBER])
+EMBEDDING = EMBEDDING_CMAP
+SCORE = SCORE_CMAP
 
 Point = tuple[float, float]
 

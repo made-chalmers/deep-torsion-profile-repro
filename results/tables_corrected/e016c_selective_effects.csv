@@ -1,0 +1,13 @@
+stratum,profile_count,comparator,metric,effect_type,effect,ci_low,ci_high
+all,1000,zero_shot_active,profile_mae,relative_reduction,0.1568762309674217,0.1347510678757644,0.1785999752449971
+all,1000,zero_shot_active,barrier_abs_error,relative_reduction,0.207901664091227,0.0740066349768473,0.3413034330867526
+all,1000,learned_equal,profile_mae,relative_reduction,0.2019793480930377,0.1373160691752777,0.2850811718325541
+all,1000,learned_equal,barrier_abs_error,relative_reduction,0.9098610918005692,0.8849157718014822,0.931948171652635
+accepted,735,zero_shot_active,profile_mae,relative_reduction,0.1711423809368266,0.1439806278012362,0.1965079672251145
+accepted,735,zero_shot_active,barrier_abs_error,relative_reduction,0.3021063736807041,0.1549076688107021,0.4392317142526538
+accepted,735,learned_equal,profile_mae,relative_reduction,0.1725339401673897,0.1304673147227908,0.2128371887389003
+accepted,735,learned_equal,barrier_abs_error,relative_reduction,0.9218499254605796,0.8968996971525225,0.9423724922779712
+rejected,265,zero_shot_active,profile_mae,relative_reduction,0.1221288973156172,0.0797238410425687,0.1638533912050882
+rejected,265,zero_shot_active,barrier_abs_error,relative_reduction,0.0233159891204028,-0.3351235945950992,0.2785571487596501
+rejected,265,learned_equal,profile_mae,relative_reduction,0.2623443140694192,0.0893034670048073,0.4260163051353274
+rejected,265,learned_equal,barrier_abs_error,relative_reduction,0.8852045079829796,0.8370636789019906,0.936320529754094

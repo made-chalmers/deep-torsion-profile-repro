@@ -1,0 +1,22 @@
+experiment_id: E023
+classification: post_confirmatory_descriptive
+source:
+  dataset: ByteDance-Seed/THEMol
+  revision: e029fa677b2638b29efa5930a1173d4e41abcab8
+  shard: raw/TorsionScan/torsion_2.h5
+  sha256: a7a7c51de9d5f5baab18694ae4e8a686d9319d0842568644fbe4c0a75f498f66
+profiles: results/tables/confirmation_profile_characteristics.csv
+positive_control:
+  stored_acquisition: results/tables/e006b_confirmation_sparse_acquisition.csv.gz
+  methods: [equal_spacing_interpolation, path_gp_active, path_gp_variance]
+  tolerance_kcal_mol: 1.0e-5
+  identical_label_choices: true
+prior_free_search:
+  budgets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  bracketing_coarse_counts: [3, 4, 6]
+discontinuities:
+  covalent_radius_tolerance_angstrom: 0.4
+  adjacent_angle_maximum_degrees: 23
+  switch_threshold_degrees: [30, 60]
+  symmetry: colour_refinement_of_bond_graph
+bootstrap_repeats: 5000
