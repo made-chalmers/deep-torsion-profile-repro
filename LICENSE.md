@@ -28,6 +28,13 @@ License. These files are therefore distributed under CC BY-NC 4.0:
   steps and torsion atoms of the 1,000 confirmation scans.
 - `results/tables_corrected/e024_shape_example_curves.csv`: DFT target energies
   of the two example profiles in Figure 3.
+- `results/tables_corrected/e025_screening_barriers.csv`: DFT barriers of the
+  3,000 profiles of shards 1 to 3.
+- `results/tables_corrected/e025_functional_group_frequency.csv`,
+  `results/tables_corrected/e025_functional_group_coverage.csv` and the group
+  tables in `results/e025/`: frequencies of functional groups in THEMol.
+- `results/e025/development_scans.csv.gz`: SMILES and number of scan angles of
+  the first 4,000 eligible profiles of shard 0.
 
 Attribution for these files: THEMol, ByteDance-Seed,
 <https://huggingface.co/datasets/ByteDance-Seed/THEMol>, revision

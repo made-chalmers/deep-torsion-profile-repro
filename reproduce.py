@@ -58,6 +58,7 @@ def main() -> None:
         "deep_torsion_profile_selection.figures.make_all",
         "deep_torsion_profile_selection.figures.supplementary",
         "deep_torsion_profile_selection.analysis.revision_tables",
+        "deep_torsion_profile_selection.analysis.second_revision_tables",
     ):
         run(module)
 

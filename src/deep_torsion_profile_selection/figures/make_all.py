@@ -28,6 +28,7 @@ from deep_torsion_profile_selection.figures.common import (
 from deep_torsion_profile_selection.figures.molecules import (
     dataset_overview,
     distance_schematic,
+    screening,
     shape_agreement,
 )
 from deep_torsion_profile_selection.figures.schematic import HEIGHT as OVERVIEW_HEIGHT
@@ -827,6 +828,11 @@ def dataset_figure() -> None:
     _save(fig, "fig1_dataset")
 
 
+def screening_figure() -> None:
+    fig = screening(TABLES)
+    _save(fig, "fig8_screening")
+
+
 def shape_figure() -> None:
     fig = shape_agreement(TABLES)
     _save(fig, "fig3_shape_agreement")
@@ -843,7 +849,8 @@ def main() -> None:
     ablation()
     generalization()
     applicability_gate()
-    print("Generated the TOC graphic and seven manuscript figures.")
+    screening_figure()
+    print("Generated the TOC graphic and eight manuscript figures.")
 
 
 if __name__ == "__main__":

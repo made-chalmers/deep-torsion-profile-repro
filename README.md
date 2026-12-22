@@ -15,7 +15,8 @@ multiplicity of 1 that describes the closed-shell THEMol molecules. Release
 v0.5.0 accompanies the revised article, for which every UMA prediction was
 regenerated with UMA-S-1.2.1, once with the original and once with the correct
 spin input, and every evaluation was re-run with unchanged code (experiment
-E024). With the correct input, six targeted DFT energies reconstruct the 1,000
+E024). Release v0.6.0 accompanies the second revision and adds the analyses of
+functional groups and of screening (E025); it changes no earlier result. With the correct input, six targeted DFT energies reconstruct the 1,000
 confirmation profiles with a mean profile MAE of 0.118 kcal/mol and a mean
 barrier error of 0.039 kcal/mol, compared with 0.340 and 0.152 kcal/mol in the
 original submission. The comparison of the three sets of predictions and the
@@ -34,7 +35,7 @@ See `CHANGELOG.md` for all changes.
   paired effects, summaries, the searches without a prior (E023), the scan
   census, the offset-invariant re-evaluation (E022), the learning curve,
   committee-based selection, unreliability indicators and the posterior check
-  (E024).
+  (E024), and the functional-group and screening analyses (E025).
 - `results/tables/` holds the derived tables of the original submission (spin
   input 0), unchanged from v0.4.2 except for the added acquisition tables of the
   external and fourth sets, which the comparison requires.
@@ -44,13 +45,20 @@ See `CHANGELOG.md` for all changes.
   single-precision check (E024C). In `inputs_sha256.txt`, the cluster paths of
   the input files are reduced to file names, so that this file alone no longer
   matches its entry in `outputs.sha256`.
+- `results/e025/` holds the counts of functional groups in all THEMol torsion
+  scans with their run record, and the number of scan angles of the development
+  profiles, from which the training cost in the screening analysis follows. The
+  hash of `functional_groups.py` in `inputs_sha256.txt` is that of the version
+  used for the counts; only the summary of the counts was extended afterwards. As
+  above, the paths in this file are reduced to file names.
 - `src/deep_torsion_profile_selection/` contains the complete analysis code:
   the representation, residual ensemble, periodic Gaussian-process update and
   extrema-weighted acquisition, the evaluation protocol, the regeneration of the
   UMA predictions (`analysis/revision_uma_extraction.py`), the revision analyses
   (`analysis/revision_uma_analyses.py`, `analysis/raw_reanalysis.py`,
-  `analysis/revision_attribution.py`, `analysis/precision_check.py`) and the
-  figure and table code.
+  `analysis/revision_attribution.py`, `analysis/precision_check.py`), the
+  analyses of the second revision (`analysis/functional_groups.py`,
+  `analysis/transfer_screening.py`) and the figure and table code.
 - `configs/experiments/` contains the frozen configurations of the external,
   confirmation and fourth-set evaluations and of E022--E024.
 

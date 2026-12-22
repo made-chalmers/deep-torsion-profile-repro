@@ -9,6 +9,7 @@ drawing never shows a torsion that the source does not support.
 from __future__ import annotations
 
 import io
+import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -71,18 +72,51 @@ def torsion_chain(mapped_smiles: str, indices: list[int]) -> tuple[object, list[
     for atom in molecule.GetAtoms():
         atom.SetIntProp("source_map", atom.GetAtomMapNum())
     heavy = Chem.RemoveHs(molecule)
-    keep = {index + 1 for index in indices}
-    highlighted = [
-        atom.GetIdx()
+    position = {
+        atom.GetIntProp("source_map"): atom.GetIdx()
         for atom in heavy.GetAtoms()
-        if atom.HasProp("source_map") and atom.GetIntProp("source_map") in keep
-    ]
+        if atom.HasProp("source_map")
+    }
+    # The four atoms in torsion order; a torsion defined through a hydrogen
+    # atom cannot be shown in a drawing without hydrogens.
+    highlighted = [position[index + 1] for index in indices if index + 1 in position]
+    if len(highlighted) != 4:
+        return None
     for atom in heavy.GetAtoms():
         atom.SetAtomMapNum(0)
     return heavy, highlighted
 
 
-def molecule_image(mapped_smiles: str, indices: list[int], size: int = 520) -> np.ndarray | None:
+def _number_positions(ink: np.ndarray, atoms: np.ndarray, others: np.ndarray, bond: float) -> list:
+    """Free positions beside the four torsion atoms for the numbers 1 to 4."""
+    half = int(0.27 * bond)
+    # Summed-area table, so that the ink under any number is read directly.
+    table = np.pad(ink.astype(float), ((1, 0), (1, 0))).cumsum(axis=0).cumsum(axis=1)
+    placed: list[tuple[float, float]] = []
+    for own, (x, y) in enumerate(atoms):
+        neighbours = [*others, *np.delete(atoms, own, axis=0), *placed]
+        best, best_cost = None, np.inf
+        for radius in (0.62, 0.70, 0.80):
+            for angle in np.linspace(0, 2 * np.pi, 36, endpoint=False):
+                u, v = x + radius * bond * np.cos(angle), y + radius * bond * np.sin(angle)
+                left, right, top, bottom = int(u) - half, int(u) + half, int(v) - half, int(v) + half
+                if left < 0 or top < 0 or right >= ink.shape[1] or bottom >= ink.shape[0]:
+                    continue
+                covered = (table[bottom, right] - table[top, right] - table[bottom, left]
+                           + table[top, left]) / (2 * half) ** 2
+                nearest = min(np.hypot(*(np.asarray(point) - (u, v))) for point in neighbours)
+                # A number must be read as belonging to its own atom, not to a neighbour.
+                cost = 20.0 * covered + 1.0 * radius - 1.5 * min(nearest / bond, 1.3)
+                if cost < best_cost:
+                    best, best_cost = (u, v), cost
+        placed.append(best)
+    return placed
+
+
+def molecule_image(
+    mapped_smiles: str, indices: list[int], size: int = 520
+) -> tuple[np.ndarray, list[tuple[float, float]]] | None:
+    """Drawing with the four torsion atoms circled, and positions for their numbers."""
     from rdkit.Chem import rdDepictor
     from rdkit.Chem.Draw import rdMolDraw2D
 
@@ -93,16 +127,19 @@ def molecule_image(mapped_smiles: str, indices: list[int], size: int = 520) -> n
     rdDepictor.SetPreferCoordGen(True)
     rdDepictor.Compute2DCoords(molecule)
     bonds = [
-        bond.GetIdx()
-        for bond in molecule.GetBonds()
-        if bond.GetBeginAtomIdx() in atoms and bond.GetEndAtomIdx() in atoms
+        molecule.GetBondBetweenAtoms(first, second).GetIdx()
+        for first, second in zip(atoms, atoms[1:])
     ]
     drawer = rdMolDraw2D.MolDraw2DCairo(size, int(size * 0.72))
     options = drawer.drawOptions()
     options.clearBackground = False
     options.bondLineWidth = 2
-    options.padding = 0.04
+    options.padding = 0.12
     options.minFontSize = 14
+    # Equal circles centred on the atoms: the default ellipses enclose the whole
+    # label, so that an NH group looks like two highlighted atoms.
+    options.atomHighlightsAreCircles = True
+    options.highlightRadius = 0.3
     colour = tuple(int(BLUE[i : i + 2], 16) / 255 for i in (1, 3, 5))
     light = tuple(0.35 + 0.65 * value for value in colour)
     drawer.DrawMolecule(
@@ -114,18 +151,29 @@ def molecule_image(mapped_smiles: str, indices: list[int], size: int = 520) -> n
     )
     drawer.FinishDrawing()
     image = np.asarray(Image.open(io.BytesIO(drawer.GetDrawingText())).convert("RGBA"))
+    points = np.array([[drawer.GetDrawCoords(i).x, drawer.GetDrawCoords(i).y]
+                       for i in range(molecule.GetNumAtoms())])
+    bond = float(np.median([np.hypot(*(points[b.GetBeginAtomIdx()] - points[b.GetEndAtomIdx()]))
+                            for b in molecule.GetBonds()]))
+    others = np.delete(points, atoms, axis=0)
+    numbers = _number_positions(image[:, :, 3] > 0, points[atoms], others, bond)
     rows, columns = np.nonzero(image[:, :, 3] > 0)
-    margin = 8
-    return image[
-        max(rows.min() - margin, 0) : rows.max() + margin,
-        max(columns.min() - margin, 0) : columns.max() + margin,
-    ]
+    margin, room = 8, 0.3 * bond
+    left = int(max(min(columns.min() - margin, *(u - room for u, _ in numbers)), 0))
+    right = int(max(columns.max() + margin, *(u + room for u, _ in numbers)))
+    top = int(max(min(rows.min() - margin, *(v - room for _, v in numbers)), 0))
+    bottom = int(max(rows.max() + margin, *(v + room for _, v in numbers)))
+    return image[top:bottom, left:right], [(u - left, v - top) for u, v in numbers]
 
 
-def _show_image(axis: plt.Axes, image: np.ndarray | None) -> None:
+def _show_image(axis: plt.Axes, drawing: tuple[np.ndarray, list] | None) -> None:
+    """Show a molecule with its torsion atoms numbered along the torsion."""
     axis.set_axis_off()
-    if image is not None:
+    if drawing is not None:
+        image, numbers = drawing
         axis.imshow(image, interpolation="lanczos")
+        for number, (u, v) in zip("1234", numbers, strict=True):
+            axis.text(u, v, number, ha="center", va="center", fontsize=6.2, fontweight="bold", color=INK)
 
 
 def _characteristics(tables: Path) -> pd.DataFrame:
@@ -200,8 +248,8 @@ def dataset_overview(tables: Path) -> plt.Figure:
     curves = pd.read_csv(tables / "e023_dft_profiles.csv.gz")
     coverage = pd.read_csv(tables / "chemical_coverage_summary.csv")
 
-    fig = plt.figure(figsize=(MAIN_WIDTH, 5.35), layout="constrained")
-    outer = fig.add_gridspec(3, 1, height_ratios=[1.05, 1.45, 2.35])
+    fig = plt.figure(figsize=(MAIN_WIDTH, 5.85), layout="constrained")
+    outer = fig.add_gridspec(4, 1, height_ratios=[1.12, 1.42, 0.95, 2.35])
     diagram_axis = fig.add_subplot(outer[0])
     _population_diagram(diagram_axis)
 
@@ -251,7 +299,10 @@ def dataset_overview(tables: Path) -> plt.Figure:
     bond_axis.grid(axis="y")
     bond_axis.legend(loc="upper right", fontsize=6.0, handlelength=1.0)
 
-    bottom = outer[2].subgridspec(2, 4, height_ratios=[1.0, 1.05])
+    group_axis = fig.add_subplot(outer[2])
+    functional_groups(group_axis, tables)
+
+    bottom = outer[3].subgridspec(2, 4, height_ratios=[1.35, 0.85])
     examples = _dataset_examples(chars)
     profile_axes, image_axes = [], []
     for column, (_, row) in enumerate(examples.iterrows()):
@@ -279,7 +330,99 @@ def dataset_overview(tables: Path) -> plt.Figure:
             profile_axis.tick_params(axis="y", labelleft=False)
         profile_axes.append(profile_axis)
     label_panels(fig, [(diagram_axis, "a"), (element_axis, "b"), (size_axis, "c"),
-                       (bond_axis, "d"), (image_axes[0], "e")])
+                       (bond_axis, "d"), (group_axis, "e"), (image_axes[0], "f")])
+    return fig
+
+
+def functional_groups(axis: plt.Axes, tables: Path, shown: int = 12) -> None:
+    """The most frequent named functional groups of THEMol in three populations."""
+    frequency = pd.read_csv(tables / "e025_functional_group_frequency.csv").head(shown)
+    positions = np.arange(len(frequency))
+    for offset, column, colour, label in (
+        (-0.27, "themol_scan_fraction", INK, "All THEMol scans"),
+        (0.0, "development_fraction", NEUTRAL, "Development"),
+        (0.27, "test_fraction", BLUE, "Shards 1–3 (held out)"),
+    ):
+        axis.bar(positions + offset, 100.0 * frequency[column], width=0.25, color=colour, label=label)
+    names = [str(name).replace("Carboxylic acid", "Carboxylic\nacid") for name in frequency["label"]]
+    axis.set_xticks(positions, names, fontsize=6.3)
+    axis.tick_params(axis="x", length=0)
+    axis.set_xlim(-0.6, len(frequency) - 0.4)
+    axis.set_ylabel("Scans (%)")
+    axis.set_title("Functional groups")
+    axis.grid(axis="y")
+    axis.legend(loc="upper right", fontsize=6.0, handlelength=1.0, ncol=3)
+
+
+def screening(tables: Path) -> plt.Figure:
+    """Use of the transferred correction when many molecules are screened."""
+    barriers = pd.read_csv(tables / "e025_screening_barriers.csv")
+    barriers = barriers[barriers["population"].isin(["confirmation", "selective"])]
+    decisions = pd.read_csv(tables / "e025_screening_decisions.csv")
+    decisions = decisions[decisions["population"] == "pooled"]
+    report = json.loads((tables / "e025_screening_report.json").read_text())
+
+    fig, axes = plt.subplots(1, 3, figsize=(MAIN_WIDTH, 2.55), layout="constrained",
+                             width_ratios=[1.0, 1.05, 1.05])
+    scatter_axis, correct_axis, cost_axis = axes
+
+    limit = 45.0
+    inside = barriers[(barriers["dft"] <= limit) & (barriers["learned_0"] <= limit)]
+    scatter_axis.plot([0, limit], [0, limit], color=MID, linewidth=0.7, zorder=1)
+    scatter_axis.scatter(inside["dft"], inside["learned_0"], s=3.0, color=BLUE, alpha=0.45,
+                         linewidths=0, zorder=2, rasterized=True)
+    scatter_axis.set_xlim(0, limit)
+    scatter_axis.set_ylim(0, limit)
+    scatter_axis.set_xlabel(f"DFT barrier ({KCAL})")
+    scatter_axis.set_ylabel(f"Predicted barrier ({KCAL})")
+    scatter_axis.set_title("No DFT calculation")
+    scatter_axis.grid(True)
+
+    series = (
+        ("search_10", INK, "D", "Search, 10 DFT"),
+        ("uma_triage", AMBER, "^", "UMA + targeted DFT"),
+        ("learned_prior", BLUE, "o", "Learned prior, no DFT"),
+        ("learned_triage", BLUE, "o", "Learned prior + targeted DFT"),
+    )
+    thresholds = sorted(decisions["threshold_kcal_mol"].unique())
+    offsets = np.linspace(-0.27, 0.27, len(series))
+    for (method, colour, marker, label), offset in zip(series, offsets, strict=True):
+        rows = decisions[decisions["method"] == method].sort_values("threshold_kcal_mol")
+        value = 100.0 * rows["correct"].to_numpy(float)
+        error = np.vstack([value - 100.0 * rows["correct_low"], 100.0 * rows["correct_high"] - value])
+        correct_axis.errorbar(np.arange(len(thresholds)) + offset, value, yerr=error, fmt=marker,
+                              color=colour, markersize=4.0, elinewidth=0.9, capsize=1.6, capthick=0.8,
+                              markerfacecolor="white" if method == "learned_prior" else colour,
+                              markeredgewidth=0.9, label=label)
+    correct_axis.set_xticks(np.arange(len(thresholds)), [f"{value:.0f}" for value in thresholds])
+    correct_axis.set_xlabel(f"Threshold ({KCAL})")
+    correct_axis.set_ylabel("Correct decisions (%)")
+    correct_axis.set_title("Decision at a threshold")
+    correct_axis.set_ylim(95.5, 100)
+    correct_axis.grid(axis="y")
+
+    library = np.logspace(2, 6, 200)
+    triage = decisions[decisions["method"] == "learned_triage"]["mean_calculations"].max()
+    zero = decisions[decisions["method"] == "uma_triage"]["mean_calculations"].max()
+    training = report["development_cost"]["1000"]["reference_energies"]
+    cost_axis.plot(library, 10.0 * library, color=INK, linewidth=1.3)
+    cost_axis.plot(library, training + triage * library, color=BLUE, linewidth=1.5)
+    cost_axis.plot(library, zero * library, color=AMBER, linewidth=1.3, linestyle=(0, (3, 1.5)))
+    crossing = training / (10.0 - triage)
+    cost_axis.plot(crossing, 10.0 * crossing, marker="o", markersize=4.2, color="white",
+                   markeredgecolor=INK, markeredgewidth=0.9, zorder=5)
+    cost_axis.set_xscale("log")
+    cost_axis.set_yscale("log")
+    cost_axis.set_xlim(1e2, 1e6)
+    cost_axis.set_ylim(1e1, 2e7)
+    cost_axis.set_xlabel("Molecules screened")
+    cost_axis.set_ylabel("DFT calculations in total")
+    cost_axis.set_title("Cost including training")
+    cost_axis.grid(True)
+
+    handles, labels = correct_axis.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=4, fontsize=6.3)
+    label_panels(fig, [(scatter_axis, "a"), (correct_axis, "b"), (cost_axis, "c")])
     return fig
 
 

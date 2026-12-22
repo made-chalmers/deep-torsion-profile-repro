@@ -1,0 +1,30 @@
+{
+  "experiment_id": "E025B",
+  "positive_control_max_abs_kcal_mol": {
+    "external": 3.608224830031759e-15,
+    "confirmation": 7.105427357601002e-15,
+    "selective": 7.16093850883226e-15
+  },
+  "margins_kcal_mol": {
+    "learned": 1.0548379249870776,
+    "uma": 1.6578124999999986
+  },
+  "margin_percentile": 95.0,
+  "calibration": "external",
+  "evaluation": [
+    "confirmation",
+    "selective"
+  ],
+  "development_cost": {
+    "250": {
+      "reference_energies": 5719,
+      "break_even_molecules_two_labels_versus_ten": 714.875,
+      "break_even_molecules_no_labels_versus_ten": 571.9
+    },
+    "1000": {
+      "reference_energies": 23027,
+      "break_even_molecules_two_labels_versus_ten": 2878.375,
+      "break_even_molecules_no_labels_versus_ten": 2302.7
+    }
+  }
+}

@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.6.0 (December 2026), second revision of the article
+
+- **Functional groups (E025).** `analysis/functional_groups.py` identifies the
+  functional groups of all 2,090,069 unique molecules in the THEMol torsion index
+  with three definitions, compares them with the development set and the three
+  held-out shards, and relates the errors to functional groups absent from
+  development (Figure 1e and Supporting Information, Tables S21 and S22).
+- **Screening (E025).** `analysis/transfer_screening.py` evaluates the learned
+  prior when many molecules are screened against a barrier threshold, including
+  the cost of the training energies (Figure 8 and Table S23).
+- **Figures.** Figure 1 has a new panel with functional groups, Figure 8 is new,
+  and the molecules in Figures 1 and 7 are drawn with the four torsion atoms
+  circled and numbered.
+- The method, all previously released result tables and the results reported from
+  them are unchanged.
+
 ## v0.5.0 (December 2026), revised article
 
 - **Correction of the spin input.** The original predictions passed a spin

@@ -1,0 +1,22 @@
+{
+  "experiment_id": "E025A",
+  "index_sha256": "72a55c442ee138a5d474f258ff508c90c43ecabb8d2c060058fba0c2e716628f",
+  "index_bytes": 2116428464,
+  "rdkit_version": "2025.09.3",
+  "scans_in_index": 4192791,
+  "distinct_mapped_smiles": 2288068,
+  "unparsed_mapped_smiles": 0,
+  "totals": {
+    "core|development": 1724165,
+    "core|pool": 1845949,
+    "core|with_group": 2086952,
+    "environment|development": 1444490,
+    "environment|pool": 1621146,
+    "environment|with_group": 2086952,
+    "molecules": 2090069,
+    "named|development": 2088435,
+    "named|pool": 2089303,
+    "named|with_group": 2014574,
+    "scans": 4192791
+  }
+}
